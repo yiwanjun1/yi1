@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>前端工作看板</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="identity">
+        <div class="board-symbol" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>前端工作看板</h1>
+      </div>
+      <div class="connection" id="connection" data-tone="pending" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connection-label">正在连接 Codex</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <p id="connection-message" class="notice" role="status" hidden></p>
+
+    <aside class="sidebar" aria-label="当前任务和工作阶段">
+      <section class="panel brief-panel" aria-labelledby="brief-title">
+        <h2 id="brief-title">新任务</h2>
+        <form id="run-form">
+          <div class="brief-label">
+            <label for="brief">前端需求</label>
+            <button type="button" class="text-button" id="brief-template">插入需求模板</button>
+          </div>
+          <textarea id="brief" name="brief" rows="5" maxlength="12000" required
+            placeholder="例如：为客户列表增加搜索，手机端使用单列布局。"></textarea>
+          <label class="brief-option">
+            <input type="checkbox" id="use-ui-ux-pro-max" name="useUiUxProMax">
+            <span>使用 UI/UX Pro Max</span>
+          </label>
+          <button type="submit" class="button primary" id="start" disabled>启动任务</button>
+          <p class="form-message" id="run-message" role="status" hidden></p>
+        </form>
+        <div id="run-brief" hidden>
+          <p id="brief-text" class="brief-text"></p>
+          <p id="created-at" class="metadata"></p>
+        </div>
+      </section>
+
+      <section class="panel phases-panel" aria-labelledby="phases-title">
+        <h2 id="phases-title">工作阶段</h2>
+        <ol class="phase-track" id="workflow-phases" hidden></ol>
+        <ol class="phase-track" id="legacy-phases">
+          <li id="phase-draft" data-tone="pending">
+            <span class="phase-marker" aria-hidden="true"></span>
+            <span class="phase-copy"><strong>布局与交互</strong><span class="phase-state">待开始</span></span>
+          </li>
+          <li id="phase-review" data-tone="pending">
+            <span class="phase-marker" aria-hidden="true"></span>
+            <span class="phase-copy"><strong>设计走查</strong><span class="phase-state">待开始</span></span>
+          </li>
+          <li id="phase-handoff" data-tone="pending">
+            <span class="phase-marker" aria-hidden="true"></span>
+            <span class="phase-copy"><strong>联调交接</strong><span class="phase-state">待开始</span></span>
+          </li>
+        </ol>
+      </section>
+      <details class="panel history-panel" id="history">
+        <summary>任务历史</summary>
+        <p class="metadata history-message" id="history-message" role="status"></p>
+        <ul id="history-list" class="history-list"></ul>
+      </details>
+    </aside>
+
+    <section class="main-view" aria-labelledby="agents-title">
+      <div class="history-banner" id="history-banner" hidden>
+        <p>正在查看历史任务</p>
+        <button type="button" class="button secondary" id="back-live">返回实时看板</button>
+      </div>
+      <div class="section-header">
+        <h2 id="agents-title" tabindex="-1">Agent 任务</h2>
+        <span id="run-status" class="chip" data-tone="pending" role="status">等待任务</span>
+      </div>
+      <p class="notice error" id="run-error" role="alert" hidden></p>
+
+      <section class="panel next-step" id="next-step" aria-labelledby="next-step-title">
+        <div>
+          <h3 id="next-step-title"></h3>
+          <p id="next-step-description"></p>
+        </div>
+        <button type="button" class="button secondary" id="next-step-action" hidden></button>
+      </section>
+
+      <section class="gate" id="gate" aria-labelledby="gate-title" hidden>
+        <div class="gate-content">
+          <span class="gate-indicator" aria-hidden="true">!</span>
+          <div>
+            <h3 id="gate-title"></h3>
+            <p id="gate-description"></p>
+          </div>
+        </div>
+        <div class="gate-actions">
+          <a class="button secondary" id="gate-preview" target="_blank" rel="noopener noreferrer" hidden>打开预览</a>
+          <button type="button" class="button secondary" id="gate-adjust" hidden>先调整任务</button>
+          <button type="button" class="button confirm" id="approve">确认</button>
+        </div>
+        <p class="form-message" id="gate-message" role="status" hidden></p>
+      </section>
+
+      <div id="agents" class="agent-list" aria-label="Codex Agent 列表"></div>
+
+      <section class="panel handoff" id="handoff" aria-labelledby="handoff-title" hidden>
+        <div class="section-header">
+          <div>
+            <h3 id="handoff-title">联调交接稿</h3>
+            <p class="metadata">可以下载后交给组长。</p>
+          </div>
+          <a class="button primary" id="handoff-download" download>下载交接稿</a>
+        </div>
+        <details class="output" id="handoff-preview">
+          <summary>查看交接稿</summary>
+          <div id="handoff-output" class="transcript" tabindex="0"></div>
+        </details>
+      </section>
+    </section>
+
+    <aside class="activity-view" aria-labelledby="activity-title">
+      <details class="panel activity-panel" id="activity" open>
+        <summary><span id="activity-title">事件时间线</span><span class="metadata" id="activity-count"></span></summary>
+        <div class="activity-filters">
+          <select id="activity-agent" aria-label="按 Agent 筛选事件">
+            <option value="">全部 Agent</option>
+            <option value="layout">布局 Agent</option>
+            <option value="interaction">交互 Agent</option>
+            <option value="review">走查 Agent</option>
+          </select>
+          <select id="activity-kind" aria-label="按类型筛选事件">
+            <option value="">全部事件</option>
+            <option value="run">流程</option>
+            <option value="agent">Agent</option>
+            <option value="tool">工具</option>
+            <option value="adjust">调整</option>
+            <option value="approval">确认</option>
+            <option value="artifact">产物</option>
+            <option value="error">异常</option>
+          </select>
+        </div>
+        <p class="metadata activity-empty" id="activity-empty">启动任务后显示运行事件。</p>
+        <ol class="activity-list" id="activity-list" aria-label="最新事件在前" tabindex="0"></ol>
+      </details>
+    </aside>
+  </main>
+
+  <dialog class="agent-session" id="agent-session" aria-labelledby="session-title">
+    <header class="session-header">
+      <div>
+        <div class="session-heading-line">
+          <h2 id="session-title"></h2>
+          <span class="chip" id="session-status"></span>
+        </div>
+        <p class="metadata" id="session-stage"></p>
+      </div>
+      <button type="button" class="button secondary session-close" id="session-close">关闭</button>
+    </header>
+    <div class="session-toolbar">
+      <div class="session-tabs" role="tablist" aria-label="Agent 详情">
+        <button type="button" role="tab" id="session-tab-conversation" aria-controls="session-conversation"
+          aria-selected="true">会话</button>
+        <button type="button" role="tab" id="session-tab-plan" aria-controls="session-plan"
+          aria-selected="false" tabindex="-1">计划</button>
+        <button type="button" role="tab" id="session-tab-artifacts" aria-controls="session-artifacts"
+          aria-selected="false" tabindex="-1">产物</button>
+      </div>
+      <button type="button" class="button secondary" id="session-adjust" hidden>调整任务</button>
+    </div>
+    <div class="session-error" id="session-error" hidden>
+      <p class="form-message" id="session-error-text" role="status"></p>
+      <button type="button" class="text-button" id="session-retry">重试</button>
+    </div>
+    <div class="session-panes">
+      <section id="session-conversation" class="session-pane" role="tabpanel"
+        aria-labelledby="session-tab-conversation" tabindex="0">
+        <div id="session-usage" class="session-usage" hidden>
+          <section class="session-usage-card" id="session-tokens" aria-labelledby="session-tokens-title" hidden>
+            <h3 id="session-tokens-title">累计用量</h3>
+            <p class="session-usage-total" id="session-token-total" hidden></p>
+            <dl id="session-token-details"></dl>
+          </section>
+          <section class="session-usage-card" id="session-context" aria-labelledby="session-context-title" hidden>
+            <h3 id="session-context-title">当前上下文</h3>
+            <p class="session-usage-total" id="session-context-free" hidden></p>
+            <meter id="session-context-meter" min="0" max="100" aria-label="当前上下文剩余百分比" hidden></meter>
+            <dl id="session-context-details"></dl>
+          </section>
+        </div>
+        <p class="session-empty" id="session-message-empty"></p>
+        <ol class="session-message-list" id="session-messages" aria-label="会话消息"></ol>
+      </section>
+      <section id="session-plan" class="session-pane" role="tabpanel"
+        aria-labelledby="session-tab-plan" tabindex="0" hidden>
+        <div class="session-section-header">
+          <h3>计划步骤</h3>
+          <span class="metadata" id="session-plan-progress"></span>
+        </div>
+        <p id="session-plan-explanation" class="session-plan-explanation" hidden></p>
+        <p class="session-empty" id="session-plan-empty"></p>
+        <ol class="session-plan-list" id="session-plan-steps"></ol>
+      </section>
+      <section id="session-artifacts" class="session-pane" role="tabpanel"
+        aria-labelledby="session-tab-artifacts" tabindex="0" hidden>
+        <div class="session-artifact-actions" id="session-artifact-actions" hidden>
+          <a class="button secondary" id="session-preview" target="_blank" rel="noopener noreferrer" hidden>打开此版预览</a>
+          <div id="session-artifact-version" hidden>
+            <label for="session-version">产物版本</label>
+            <select id="session-version"></select>
+          </div>
+          <a class="button secondary" id="session-download" download hidden>下载产物</a>
+        </div>
+        <p class="session-empty" id="session-artifact-empty"></p>
+        <div class="transcript session-artifact-text" id="session-artifact-text" tabindex="0" hidden></div>
+      </section>
+    </div>
+  </dialog>
+
+  <template id="agent-template">
+    <article class="panel agent" data-tone="pending" tabindex="-1">
+      <div class="agent-header">
+        <div class="agent-symbol" aria-hidden="true"></div>
+        <div class="agent-heading">
+          <h3 class="agent-name"></h3>
+          <p class="agent-stage"></p>
+        </div>
+        <span class="chip agent-status"><span class="status-dot" aria-hidden="true"></span><span class="agent-status-text"></span></span>
+      </div>
+      <p class="agent-step" hidden></p>
+      <p class="agent-metrics metadata" hidden></p>
+      <p class="agent-tools metadata" hidden></p>
+      <details class="agent-plan" hidden>
+        <summary>计划步骤</summary>
+        <ol></ol>
+      </details>
+      <div class="agent-actions" hidden>
+        <button type="button" class="button secondary open-session" aria-haspopup="dialog">查看详情</button>
+        <button type="button" class="button secondary adjust" aria-expanded="false">调整任务</button>
+        <a class="button secondary artifact" download hidden>下载产物</a>
+      </div>
+      <form class="adjust-form" hidden>
+        <label>调整要求</label>
+        <textarea rows="3" maxlength="4000" required placeholder="用一句话说明要改什么。"></textarea>
+        <div class="form-actions">
+          <button type="submit" class="button primary">发送调整</button>
+          <button type="button" class="button secondary cancel-adjust">取消</button>
+        </div>
+      </form>
+      <p class="form-message adjust-message" role="status" hidden></p>
+      <details class="output agent-output" hidden>
+        <summary><span class="output-label">查看产出</span><span class="output-status" hidden>实时更新</span></summary>
+        <div class="transcript" tabindex="0"></div>
+      </details>
+    </article>
+  </template>
+</body>
+</html>

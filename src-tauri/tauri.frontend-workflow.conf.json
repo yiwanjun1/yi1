@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "yi1",
+  "identifier": "com.local.codexmonitor.workflow",
+  "build": {
+    "beforeBuildCommand": "node scripts/sync-material-icons.mjs && node node_modules/typescript/bin/tsc && VITE_CODEXMONITOR_LOCALE=zh-CN VITE_CODEXMONITOR_FRONTEND_WORKFLOW=1 node node_modules/vite/bin/vite.js build"
+  },
+  "bundle": {
+    "targets": ["app"],
+    "icon": ["icons/workflow-yi-32.png", "icons/workflow-yi1-framed.icns"],
+    "macOS": {
+      "infoPlist": "./Info.workflow.plist"
+    },
+    "resources": {
+      "../codex-board/start.sh": "frontend-workflow/start.sh",
+      "../codex-board/server.mjs": "frontend-workflow/server.mjs",
+      "../codex-board/codex-client.mjs": "frontend-workflow/codex-client.mjs",
+      "../codex-board/codex-events.mjs": "frontend-workflow/codex-events.mjs",
+      "../codex-board/visual-archive.mjs": "frontend-workflow/visual-archive.mjs",
+      "../codex-board/implementation-target.mjs": "frontend-workflow/implementation-target.mjs",
+      "../codex-board/local-visual-edit.mjs": "frontend-workflow/local-visual-edit.mjs",
+      "../codex-board/monitor-session.mjs": "frontend-workflow/monitor-session.mjs",
+      "../codex-board/preview-output.mjs": "frontend-workflow/preview-output.mjs",
+      "../codex-board/review-package.mjs": "frontend-workflow/review-package.mjs",
+      "../codex-board/version-comparison.mjs": "frontend-workflow/version-comparison.mjs",
+      "../codex-board/run-history.mjs": "frontend-workflow/run-history.mjs",
+      "../codex-board/workflow.mjs": "frontend-workflow/workflow.mjs",
+      "../codex-board/public/": "frontend-workflow/public/",
+      "../codex-board/licenses/": "frontend-workflow/licenses/"
+    },
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": { "endpoints": [] }
+  }
+}
