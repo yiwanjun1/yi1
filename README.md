@@ -1,5 +1,21 @@
 # CodexMonitor
 
+## yi1 自动构建与发布
+
+[yi1 Build](https://github.com/yiwanjun1/yi1/actions/workflows/ci.yml) 会在推送到 `main`、向 `main` 提交拉取请求或手动运行时检查前端、看板和 Rust 代码，并使用 `src-tauri/tauri.frontend-workflow.conf.json` 构建中文版 yi1。打开通过的运行记录，在 **Artifacts** 中下载 `yi1-macos-arm64`，构建产物保留 14 天。
+
+在 [yi1 Release](https://github.com/yiwanjun1/yi1/actions/workflows/release.yml) 点击 **Run workflow**，选择 `main`。版本号取自 [Tauri 配置](src-tauri/tauri.conf.json) 的 `version` 字段。
+
+| 操作 | 结果 |
+| --- | --- |
+| 留空 `publish_tag` | 重新构建并校验下载的安装包，不创建标签或发布版本 |
+| 填写与应用版本对应的新标签，例如版本 `0.7.68` 对应 `v0.7.68` | 检查通过后，自动创建标签并发布到 [GitHub Releases](https://github.com/yiwanjun1/yi1/releases) |
+| 通过 Git 向本仓库推送新的 `v主版本.次版本.补丁号` 标签 | 自动构建并发布该标签对应的提交，标签必须与应用版本一致 |
+
+两种正式发布方式任选一种。新版本需先更新项目版本号。发布流程不会替换已有版本。
+
+DMG 和 ZIP 适用于 Apple 芯片 Mac，包含相同的 `yi1.app`。把两份文件和 `SHA256SUMS.txt` 放在同一目录，运行 `shasum -a 256 -c SHA256SUMS.txt` 核对文件。应用使用临时签名，未经 Apple 公证，macOS 可能提示无法验证开发者。使用前端工作流需要 Node.js 和已登录的 Codex CLI。
+
 [![gitcgr](https://gitcgr.com/badge/Dimillian/CodexMonitor.svg)](https://gitcgr.com/Dimillian/CodexMonitor)
 
 ![CodexMonitor](screenshot.png)
